@@ -13,7 +13,8 @@ export const ESTADO_LOCALES = {
   pinesPersonales: false,  // Mis Pines Personales (Pendiente)
   modoEditor: false,       // Modo Editor (Pendiente)
   puntosComunidad: true,   // Puntos de la Comunidad: Encendido (Supabase)
-  enVivo: true             // Contador en Vivo: Encendido (Supabase)
+  enVivo: true,            // Contador en Vivo: Encendido (Supabase)
+  chatVivo: true           // Chat Radio Leonida: Encendido (Chasis bajo demanda)
 };
 
 const CATALOGO_LOCALES = [
@@ -68,10 +69,17 @@ const CATALOGO_LOCALES = [
   },
   {
     clave: 'enVivo',
-    nombre: 'Local #8: Contador en Vivo',
+    nombre: 'Contador en Vivo',
     css: './locales/08-en-vivo/en-vivo.css',
     js: '../locales/08-en-vivo/en-vivo.js',
     iniciar: 'iniciarEnVivo'
+  },
+  {
+    clave: 'chatVivo',
+    nombre: 'Chat Radio Leonida',
+    css: './locales/09-chat-vivo/chat-vivo.css',
+    js: '../locales/09-chat-vivo/chat-vivo.js',
+    iniciar: 'iniciarChatVivo'
   }
 ];
 

@@ -89,4 +89,4 @@ Documento de vigilancia arquitectónica para prevenir deuda técnica a medida qu
 * **Contexto actual:** Caché optimizada en `vercel.json` (70–80% menos transferencia en visitas repetidas), imágenes comprimidas en cliente a `≤ 960 px` / `≤ 100 KB` (WebP/JPG sin EXIF) y 2.532 marcadores oficiales en JSON estático sin tocar PostgreSQL.
 * **Por qué vigilarlo:** Un video viral (Reels/TikTok/YouTube) puede disparar el tráfico hacia Vercel (tope 100 GB/mes en plan Hobby) o las lecturas/almacenamiento de Supabase (1 GB Storage, 500 MB DB).
 * **Gatillo de activación:** Superar el 60% mensual en **Vercel Usage** o **Supabase Usage**, o antes de campañas virales fuertes.
-* **Acción exacta futura:** Activar **Cloudflare Free** delante del DNS de `www.cangel.games` (ver Fase 4 de `Markdown/chat/cache.md`) y revisar periódicamente archivos huérfanos en el bucket `fotos-puntos`.
+* **Acción exacta futura:** Activar **Cloudflare Free** delante del DNS de `www.cangel.games` (ver Fase 4 de `Markdown/chat/cache.md`) y revisar periódicamente archivos huérfanos en `fotos-puntos` así como imágenes vencidas (> 24 h) en el bucket `chat-imagenes` de **Chat Radio Leonida**.

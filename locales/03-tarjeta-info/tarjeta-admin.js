@@ -291,6 +291,7 @@ function abrirModalLogin() {
       guardarToken(dato.access_token);
       await refrescarPendientes();
       cerrar();
+      contextoRef?.emitir('admin:estado-cambiado', { activo: true });
       avisar?.('Modo Administrador activado.');
       const panelAbierto = document.querySelector('#local-tarjeta-info .ti-panel');
       if (panelAbierto) contextoRef?.emitir('tarjeta:foto-actualizada', {});
@@ -312,6 +313,7 @@ function cerrarSesionAdmin(notificar = true) {
   barraEl?.remove(); barraEl = null;
   modalCola?.remove(); modalCola = null;
   document.querySelectorAll('[data-ta-admin-btn]').forEach((el) => el.remove());
+  contextoRef?.emitir('admin:estado-cambiado', { activo: false });
   if (previo) {
     fetch(`${SUPABASE_URL}/auth/v1/logout`, {
       method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${previo}` }

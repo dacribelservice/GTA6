@@ -1,6 +1,8 @@
-/* 🟢 LOCAL #8: CONTADOR EN VIVO (en-vivo.css <= 80 líneas) */
+/* 🟢 CONTADOR EN VIVO + BOTÓN CHAT EN VIVO (en-vivo.css <= 120 líneas) */
 .ev-pill {
-  padding: 6px 11px;
+  appearance: none;
+  font-family: inherit;
+  padding: 7px 12px;
   gap: 7px;
   font-size: 0.76rem;
   font-weight: 700;
@@ -8,17 +10,44 @@
   letter-spacing: 0.01em;
   line-height: 1;
   pointer-events: auto;
+  cursor: default;
   animation: ev-aparecer 0.25s ease-out;
 }
 
-.ev-pill[hidden] {
+.ev-pill:disabled {
+  opacity: 1;
+}
+
+.ev-pill[hidden],
+.ev-sep[hidden],
+.ev-num[hidden],
+.ev-unidad[hidden] {
   display: none;
+}
+
+.ev-pill.ev-chat {
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.1s ease, box-shadow 0.16s ease;
+}
+
+.ev-pill.ev-chat:hover {
+  border-color: var(--acento-cyan);
+  background: rgba(17, 26, 40, 0.96);
+}
+
+.ev-pill.ev-chat:active {
+  transform: scale(0.97);
+}
+
+.ev-pill.ev-chat.ev-abierto {
+  border-color: rgba(255, 42, 133, 0.72);
+  box-shadow: 0 8px 24px rgba(255, 42, 133, 0.24);
 }
 
 .ev-pill.ev-flotante {
   position: fixed;
   right: 16px;
-  bottom: 124px;
+  bottom: 72px;
   z-index: 40;
 }
 
@@ -78,11 +107,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ev-punto::after, .ev-pill { animation: none; }
+  .ev-punto::after, .ev-pill { animation: none; transition: none; }
 }
 
 @media (max-width: 640px) {
-  .ev-pill { padding: 5px 9px; gap: 5px; font-size: 0.71rem; }
+  .ev-pill { padding: 6px 10px; gap: 5px; font-size: 0.71rem; }
   .ev-etiqueta { font-size: 0.63rem; }
   .ev-num { font-size: 0.76rem; }
 }
