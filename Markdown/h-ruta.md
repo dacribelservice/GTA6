@@ -255,3 +255,12 @@ Este documento registra las tareas técnicas puntuales de optimización y experi
   * **Chequeos siguientes cada 12 s:** consulta únicamente con `desde = cursorSinLeer` (~120 bytes cuando no hay novedades), suma los nuevos mensajes (`sinLeer + nuevos`, sin duplicar por `id` si hubiera solapamiento y restando los `eliminados` recientes) y avanza `cursorSinLeer = dato.servidor_ahora`.
   * Al abrir o cerrar **Chat Radio Leonida**, reinicia `sinLeer = 0` y limpia `cursorSinLeer` para que el siguiente ciclo tras cerrar parta limpio desde el nuevo `visto_en`.
 - [x] **15.3** 🛡️ **CONTROL DE CALIDAD (Vigilante):** Ejecutar `node vigilante/auditor.js` confirmando **0 errores** (`Exit code: 0`) y techo duro **≤ 350 líneas** en todos los archivos del proyecto.
+
+---
+
+## Fase 16: Burbujas con Nube Tintada y Borde de Color por Usuario en Chat Radio Leonida (`locales/09-chat-vivo/`)
+*Objetivo: Aplicar a cada usuario de **Chat Radio Leonida** la misma estética de nube oscura tintada + borde fino de color que distingue a los mensajes oficiales, manteniendo los mensajes propios (derecha) en celeste fino y los de `CANGEL` en dorado exclusivo, respetando el techo duro ≤ 350 líneas.*
+
+- [x] **16.1** En `locales/09-chat-vivo/chat-panel.js` (≤ 350 líneas), asignar la variable CSS `--ch-u` (color asignado desde `PALETA_APODOS`) al `<article class="ch-msg">` de cada usuario que no sea propio ni oficial, dejando limpio el `<span class="ch-autor">` sin `style` inline.
+- [x] **16.2** En `locales/09-chat-vivo/chat-vivo.css` (≤ 350 líneas), pintar `.ch-burbuja` de otros usuarios con nube tintada oscura (`color-mix(in srgb, var(--ch-u) 10%, #141c29)`) y borde fino luminoso (`color-mix(in srgb, var(--ch-u) 44%, transparent)` con respaldo estándar), usar `var(--ch-u, var(--ch-apodo))` en `.ch-autor`, realzar el borde celeste fino de las burbujas propias a la derecha (`rgba(56, 189, 248, 0.44)`) y conservar intacto el dorado exclusivo de `.ch-oficial` (`CANGEL`).
+- [x] **16.3** 🛡️ **CONTROL DE CALIDAD (Vigilante):** Ejecutar `node vigilante/auditor.js` confirmando **0 errores** (`Exit code: 0`) y techo duro **≤ 350 líneas** en todos los archivos del proyecto.

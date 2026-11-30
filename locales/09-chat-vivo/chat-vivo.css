@@ -4,7 +4,7 @@
   --ch-borde-suave: rgba(255, 255, 255, 0.08); --ch-borde-panel: rgba(56, 189, 248, 0.24);
   --ch-sombra: 0 18px 44px rgba(0, 0, 0, 0.58);
   --ch-burbuja-otro: #17202e; --ch-burbuja-otro-borde: rgba(255, 255, 255, 0.06);
-  --ch-burbuja-mia: #1d2b3f; --ch-burbuja-mia-borde: rgba(56, 189, 248, 0.24);
+  --ch-burbuja-mia: #1d2b3f; --ch-burbuja-mia-borde: rgba(56, 189, 248, 0.44);
   --ch-burbuja-admin: #1f1b24; --ch-burbuja-admin-borde: rgba(255, 193, 104, 0.45);
   --ch-fijado: #141d2b; --ch-fijado-acento: #ff2a85;
   --ch-fecha-bg: #161f2d; --ch-fecha-txt: #94a3b8;
@@ -141,6 +141,8 @@
 .ch-burbuja {
   position: relative; padding: 8px 11px 7px; border-radius: 16px 16px 16px 4px;
   background: var(--ch-burbuja-otro); border: 1px solid var(--ch-burbuja-otro-borde);
+  background: color-mix(in srgb, var(--ch-u, #38bdf8) 10%, #141c29);
+  border-color: color-mix(in srgb, var(--ch-u, #38bdf8) 44%, transparent);
   display: flex; flex-direction: column; gap: 4px;
   user-select: text; -webkit-user-select: text;
 }
@@ -153,7 +155,7 @@
 }
 
 .ch-autor-fila { display: flex; align-items: center; gap: 6px; }
-.ch-autor { font-size: 0.71rem; font-weight: 800; color: var(--ch-apodo); }
+.ch-autor { font-size: 0.71rem; font-weight: 800; color: var(--ch-u, var(--ch-apodo)); }
 .ch-msg.ch-oficial .ch-autor { color: #ffe3b0; }
 .ch-sello {
   padding: 1px 6px; border-radius: 999px; font-size: 0.6rem; font-weight: 900; letter-spacing: 0.05em;

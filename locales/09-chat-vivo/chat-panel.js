@@ -124,9 +124,9 @@ export function crearPanelChat({ contexto, obtenerConteo, obtenerPuntoActivo, on
     const art = document.createElement('article');
     art.className = `ch-msg${m.es_mio ? ' ch-mio' : ''}${m.es_oficial ? ' ch-oficial' : ''}${animar ? ' ch-msg-nuevo' : ''}`;
     art.dataset.msgId = m.id;
-    const estAut = m.es_oficial ? '' : ` style="color:${colorApodo(m.autor_alias)}"`;
+    if (!m.es_mio && !m.es_oficial) art.style.setProperty('--ch-u', colorApodo(m.autor_alias));
     const autorHtml = (!m.es_mio || m.es_oficial)
-      ? `<div class="ch-autor-fila"><span class="ch-autor"${estAut}>@${esc(m.autor_alias)}</span>${m.es_oficial ? '<span class="ch-sello">CANGEL</span>' : ''}</div>` : '';
+      ? `<div class="ch-autor-fila"><span class="ch-autor">@${esc(m.autor_alias)}</span>${m.es_oficial ? '<span class="ch-sello">CANGEL</span>' : ''}</div>` : '';
     const esFij = fijadoActual?.id === m.id;
     const admHtml = esSesionAdmin()
       ? `<div class="ch-admin-bar"><button type="button" class="ch-adm-btn ch-adm-fijar" data-ch-adm="${esFij ? 'desfijar' : 'fijar'}" data-ch-id="${esc(m.id)}">${esFij ? 'Desfijar' : 'Fijar'}</button>` +
