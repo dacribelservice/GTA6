@@ -17,12 +17,7 @@ function montarRespaldo(contexto) {
   btnRespaldo.setAttribute('aria-expanded', 'false');
   btnRespaldo.innerHTML = `<span class="ch-pill-dot" aria-hidden="true"></span><span>Chat en vivo</span>`;
   btnRespaldo.addEventListener('click', () => contexto.emitir('chat:alternar', { conteo: conteoActivos }));
-  const controles = document.getElementById('controles-edificio');
-  if (controles) controles.prepend(btnRespaldo);
-  else {
-    btnRespaldo.classList.add('ch-pill-flotante');
-    (document.getElementById('edificio-mapa') || document.body).appendChild(btnRespaldo);
-  }
+  (document.getElementById('edificio-mapa') || document.body).appendChild(btnRespaldo);
 }
 
 async function alternarChat() {
@@ -86,11 +81,13 @@ export function iniciarChatVivo(contexto) {
       region: String(u.region || 'Leonida'),
       esComunidad: Boolean(u.esComunidad)
     };
+    btnRespaldo?.classList.add('ch-pill-frente');
     panelApi?.actualizarPuntoActivo?.(puntoActivo);
   });
 
   contexto.escuchar('tarjeta:cerrada', () => {
     puntoActivo = null;
+    btnRespaldo?.classList.remove('ch-pill-frente');
     panelApi?.actualizarPuntoActivo?.(null);
   });
 

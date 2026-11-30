@@ -82,12 +82,7 @@ function montarInsignia() {
       `<span class="ev-num" id="ev-num" hidden>1</span>` +
       `<span class="ev-unidad" id="ev-unidad" hidden>activo</span>`;
 
-    const controles = document.getElementById('controles-edificio');
-    if (controles) controles.prepend(elPill);
-    else {
-      elPill.classList.add('ev-flotante');
-      (document.getElementById('edificio-mapa') || document.body).appendChild(elPill);
-    }
+    (document.getElementById('edificio-mapa') || document.body).appendChild(elPill);
     elPill.addEventListener('click', () => {
       if (chatDisponible) emitir('chat:alternar', { conteo: conteoActual });
     });
@@ -158,6 +153,8 @@ export function iniciarEnVivo(contexto = null) {
   escuchar('en-vivo:solicitar-conteo', () => {
     if (conteoActual >= 1) emitir('en-vivo:conteo', { total: conteoActual });
   });
+  escuchar('iconos:seleccionado', () => elPill?.classList.add('ev-tarjeta-abierta'));
+  escuchar('tarjeta:cerrada', () => elPill?.classList.remove('ev-tarjeta-abierta'));
 
   document.addEventListener('visibilitychange', manejarVisibilidad);
   window.addEventListener('pagehide', avisarSalida);

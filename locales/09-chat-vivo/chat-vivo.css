@@ -27,6 +27,7 @@
 
 /* Píldora de respaldo si Contador en Vivo está apagado (enVivo: false) */
 .ch-pill-respaldo {
+  position: fixed; right: 16px; bottom: 70px; z-index: 42;
   appearance: none; font-family: inherit; padding: 7px 12px; gap: 7px; cursor: pointer;
   color: #86efac; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
   transition: border-color 0.16s ease, background 0.16s ease, transform 0.1s ease;
@@ -34,7 +35,7 @@
 .ch-pill-respaldo:hover { border-color: var(--acento-cyan); background: rgba(17, 26, 40, 0.96); }
 .ch-pill-respaldo:active { transform: scale(0.97); }
 .ch-pill-respaldo.ch-abierto { border-color: rgba(255, 42, 133, 0.72); }
-.ch-pill-respaldo.ch-pill-flotante { position: fixed; right: 16px; bottom: 72px; z-index: 40; }
+.ch-pill-respaldo.ch-pill-frente { z-index: 58; }
 .ch-pill-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.85); }
 
 /* Contenedor raíz (z-index 61: sobre Tarjeta 52/55 y .ta-barra 60, bajo mira 62 y modales 85) */
@@ -310,6 +311,8 @@
 
 /* Móvil (390x844): hoja inferior fluida */
 @media (max-width: 640px) {
+  .ch-pill-respaldo { right: 10px; bottom: 58px; }
+  .ch-pill-respaldo.ch-pill-frente { top: 58px; bottom: auto; right: 10px; }
   .ch-backdrop { display: block; }
   #local-chat-vivo.ch-abierto .ch-backdrop { opacity: 1; pointer-events: auto; }
   .ch-panel {

@@ -1,5 +1,9 @@
 /* 🟢 CONTADOR EN VIVO + BOTÓN CHAT EN VIVO (en-vivo.css <= 120 líneas) */
 .ev-pill {
+  position: fixed;
+  right: 16px;
+  bottom: 70px;
+  z-index: 42;
   appearance: none;
   font-family: inherit;
   padding: 7px 12px;
@@ -12,6 +16,10 @@
   pointer-events: auto;
   cursor: default;
   animation: ev-aparecer 0.25s ease-out;
+}
+
+.ev-pill.ev-tarjeta-abierta {
+  z-index: 58;
 }
 
 .ev-pill:disabled {
@@ -42,13 +50,6 @@
 .ev-pill.ev-chat.ev-abierto {
   border-color: rgba(255, 42, 133, 0.72);
   box-shadow: 0 8px 24px rgba(255, 42, 133, 0.24);
-}
-
-.ev-pill.ev-flotante {
-  position: fixed;
-  right: 16px;
-  bottom: 72px;
-  z-index: 40;
 }
 
 .ev-punto {
@@ -111,7 +112,8 @@
 }
 
 @media (max-width: 640px) {
-  .ev-pill { padding: 6px 10px; gap: 5px; font-size: 0.71rem; }
+  .ev-pill { right: 10px; bottom: 58px; padding: 6px 10px; gap: 5px; font-size: 0.71rem; }
+  .ev-pill.ev-tarjeta-abierta { top: 58px; bottom: auto; right: 10px; }
   .ev-etiqueta { font-size: 0.63rem; }
   .ev-num { font-size: 0.76rem; }
 }
