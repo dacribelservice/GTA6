@@ -243,3 +243,15 @@ Este documento registra las tareas técnicas puntuales de optimización y experi
   * Cambiar `contain` de la píldora a `contain: layout style; overflow: visible;` para que el globo rojo flote limpio sobre la esquina (`top: -7px; left: -6px`) sin recortarse.
   * Estilo círculo → cápsula (`min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #ef4444; color: #fff;`), mostrando `1–9` como círculo perfecto, `10–99` y `99+` como cápsula estirada, y oculto (`hidden`) cuando es `0`.
 - [x] **14.4** 🛡️ **CONTROL DE CALIDAD (Vigilante):** Ejecutar `node vigilante/auditor.js` confirmando **0 errores** (`Exit code: 0`) y techo duro **≤ 350 líneas** en todos los archivos del proyecto.
+
+---
+
+## Fase 15: Notificación Rápida de Mensajes Sin Leer (12 s + Conteo Incremental de ~90% Ahorro)
+*Objetivo: Reducir el tiempo de aparición del globo rojo de **Chat Radio Leonida** (de ~30 s promedio a **~6 s promedio**, máx. 12 s) evitando re-descargar mensajes acumulados en cada ciclo mediante conteo incremental por cursor `ultimoServidor`, manteniendo **0 KB en el pintado inicial**, **0 SQL extra** y **\$0/mes** en Supabase.*
+
+- [x] **15.1** Ajustar `INTERVALO_SIN_LEER_MS` en `locales/09-chat-vivo/chat-vivo.js` (≤ 170 líneas) de `60_000 ms` → **`12_000 ms`** (12 segundos) mientras el chat está cerrado y la pestaña visible (pausado al abrir el chat o al ocultar la pestaña).
+- [x] **15.2** Convertir `comprobarSinLeer()` en **lectura incremental** dentro de `locales/09-chat-vivo/chat-vivo.js`:
+  * **1er chequeo al arrancar (o tras cerrar el chat):** consulta con `desde = leerVistoChat()` para obtener el acumulado real de las últimas 24h (excluyendo `es_mio`) y guarda `cursorSinLeer = dato.servidor_ahora`.
+  * **Chequeos siguientes cada 12 s:** consulta únicamente con `desde = cursorSinLeer` (~120 bytes cuando no hay novedades), suma los nuevos mensajes (`sinLeer + nuevos`, sin duplicar por `id` si hubiera solapamiento y restando los `eliminados` recientes) y avanza `cursorSinLeer = dato.servidor_ahora`.
+  * Al abrir o cerrar **Chat Radio Leonida**, reinicia `sinLeer = 0` y limpia `cursorSinLeer` para que el siguiente ciclo tras cerrar parta limpio desde el nuevo `visto_en`.
+- [x] **15.3** 🛡️ **CONTROL DE CALIDAD (Vigilante):** Ejecutar `node vigilante/auditor.js` confirmando **0 errores** (`Exit code: 0`) y techo duro **≤ 350 líneas** en todos los archivos del proyecto.

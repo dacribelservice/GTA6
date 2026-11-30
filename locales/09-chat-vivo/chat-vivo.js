@@ -1,12 +1,13 @@
 /**
- * 💬 CHAT RADIO LEONIDA — ORQUESTADOR (chat-vivo.js <= 150 líneas)
+ * 💬 CHAT RADIO LEONIDA — ORQUESTADOR (chat-vivo.js <= 170 líneas)
  * 0 KB en el pintado inicial: emite chat:disponible para fusionarse con Contador en Vivo,
- * vigila diferidamente mensajes sin leer (60 s mientras está cerrado) y carga chat-panel.js al 1er clic.
+ * vigila incrementalmente mensajes sin leer (12 s mientras está cerrado) y carga chat-panel.js al 1er clic.
  */
 
-const INTERVALO_SIN_LEER_MS = 60_000;
+const INTERVALO_SIN_LEER_MS = 12_000;
+const idsSinLeer = new Set();
 let ctxRef = null, panelApi = null, btnRespaldo = null, badgeRespaldo = null, apiModulo = null;
-let conteoActivos = 0, sinLeer = 0, puntoActivo = null, ultimoServidor = null;
+let conteoActivos = 0, sinLeer = 0, puntoActivo = null, ultimoServidor = null, cursorSinLeer = null;
 let cargando = false, iniciado = false, chatAbierto = false, chequeando = false, timerVigilia = 0;
 
 const cargarApi = () => apiModulo || (apiModulo = import('./chat-api.js'));
@@ -19,15 +20,24 @@ function pintarSinLeer(total) {
   badgeRespaldo.hidden = sinLeer < 1;
 }
 
+function reiniciarSinLeer() {
+  idsSinLeer.clear(); cursorSinLeer = null; pintarSinLeer(0);
+}
+
 async function comprobarSinLeer() {
   if (chatAbierto || chequeando || document.visibilityState === 'hidden') return;
   chequeando = true;
   try {
     const api = await cargarApi();
-    const dato = await api.obtenerMensajesChat({ desde: api.leerVistoChat() });
+    const esIncremental = Boolean(cursorSinLeer);
+    const dato = await api.obtenerMensajesChat({ desde: esIncremental ? cursorSinLeer : api.leerVistoChat() });
     if (dato?.servidor_ahora) ultimoServidor = dato.servidor_ahora;
     if (!chatAbierto && dato?.ok) {
-      pintarSinLeer((dato.mensajes || []).filter((m) => !m.es_mio).length);
+      if (!esIncremental) idsSinLeer.clear();
+      for (const m of dato.mensajes || []) if (m?.id && !m.es_mio) idsSinLeer.add(m.id);
+      for (const id of dato.eliminados || []) idsSinLeer.delete(id);
+      if (dato.servidor_ahora) cursorSinLeer = dato.servidor_ahora;
+      pintarSinLeer(idsSinLeer.size);
     }
   } catch {} finally { chequeando = false; }
 }
@@ -58,7 +68,7 @@ async function alternarChat() {
   if (panelApi) return panelApi.alternar();
   if (cargando) return;
   cargando = true;
-  pintarSinLeer(0);
+  reiniciarSinLeer();
   try {
     const mod = await import('./chat-panel.js');
     panelApi = mod.crearPanelChat({
@@ -67,7 +77,7 @@ async function alternarChat() {
       obtenerPuntoActivo: () => puntoActivo,
       onEstado: (abierto) => {
         chatAbierto = Boolean(abierto);
-        pintarSinLeer(0);
+        reiniciarSinLeer();
         if (ultimoServidor) cargarApi().then((a) => a.guardarVistoChat(ultimoServidor)).catch(() => {});
         if (chatAbierto) detenerVigilia(); else iniciarVigilia();
         ctxRef?.emitir('chat:estado', { abierto: chatAbierto });
