@@ -12,7 +12,7 @@ import {
 
 export const ACCESORIOS_CHAT = { emojis: true, fotos: true, fotosVisitantes: true, ubicacion: true };
 
-const PALETA_APODOS = ['#38bdf8', '#4ade80', '#c084fc', '#fb7185', '#2dd4bf', '#60a5fa', '#f472b6', '#a3e635'];
+const PALETA_APODOS = ['#38bdf8', '#4ade80', '#c084fc', '#fb7185', '#2dd4bf', '#60a5fa', '#f472b6', '#a3e635', '#f97316', '#22d3ee', '#a78bfa', '#34d399', '#e879f9', '#fb923c', '#818cf8', '#f87171'];
 const colorApodo = (a) => {
   let h = 0; const s = String(a || '').toLowerCase();
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
