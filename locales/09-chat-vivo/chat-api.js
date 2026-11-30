@@ -16,6 +16,22 @@ const CLAVE_SESION = 'gta6_cangel_sesion_hash';
 const CLAVE_APODO = 'gta6_cangel_chat_apodo';
 const CLAVE_ALIAS_PREVIO = 'gta6_cangel_alias_aporte';
 const CLAVE_TOKEN_ADMIN = 'gta6_cangel_admin_token';
+const CLAVE_VISTO = 'gta6_cangel_chat_visto_en';
+
+export function leerVistoChat() {
+  try { return localStorage.getItem(CLAVE_VISTO) || null; } catch { return null; }
+}
+
+export function guardarVistoChat(iso) {
+  if (!iso) return;
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return;
+  try {
+    const prev = localStorage.getItem(CLAVE_VISTO);
+    const prevMs = prev ? Date.parse(prev) : 0;
+    if (!Number.isFinite(prevMs) || ms >= prevMs) localStorage.setItem(CLAVE_VISTO, String(iso));
+  } catch {}
+}
 
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]

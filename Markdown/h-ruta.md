@@ -228,3 +228,18 @@ Este documento registra las tareas técnicas puntuales de optimización y experi
 - [x] **13.4** Acomodar el panel móvil de **Chat Radio Leonida** encima del teclado virtual en `locales/09-chat-vivo/chat-panel.js` y `locales/09-chat-vivo/chat-vivo.css`:
   * Sincronizar con `window.visualViewport` (`resize` / `scroll`) mientras el chat esté abierto en móvil, actualizando la altura/desplazamiento del panel (`--ch-vh` / `bottom`) y manteniendo visible el último mensaje al abrir el teclado, restaurando al cerrarlo.
 - [x] **13.5** 🛡️ **CONTROL DE CALIDAD (Vigilante):** Ejecutar `node vigilante/auditor.js` confirmando **0 errores** (`Exit code: 0`) y techo duro **≤ 350 líneas** en `chat-panel.js`, `chat-vivo.css` y `edificio.css`.
+
+---
+
+## Fase 14: Insignia de Mensajes Sin Leer (`1–9` Círculo → `10–99` / `99+` Cápsula) en Chat Radio Leonida
+*Objetivo: Mostrar en la esquina superior izquierda de la píldora **Chat en Vivo** un globo rojo con número blanco indicando la cantidad de mensajes sin leer (incluyendo los acumulados de las últimas 24h en la primera visita, con tope `99+`), que se estire automáticamente de círculo a cápsula al pasar a 2+ dígitos y se borre al instante al abrir y cerrar **Chat Radio Leonida**, manteniendo **0 KB en el pintado inicial**, **0 SQL extra** y **techo duro ≤ 350 líneas**.*
+
+- [x] **14.1** Añadir persistencia ligera de lectura (`gta6_cangel_chat_visto_en`) en `locales/09-chat-vivo/chat-api.js` (≤ 180 líneas): `leerVistoChat()` y `guardarVistoChat(iso)` (avanzando siempre de forma monotónica para no retroceder la marca de visto), y actualizarla desde `locales/09-chat-vivo/chat-panel.js` (≤ 350 líneas) al sincronizar, enviar mensaje y cerrar el chat.
+- [x] **14.2** Implementar el verificador diferido de mensajes sin leer en `locales/09-chat-vivo/chat-vivo.js` (≤ 150 líneas):
+  * Carga diferida tras el pintado inicial (`requestIdleCallback` / `1500 ms`) importando únicamente `chat-api.js` (sin cargar `chat-panel.js` hasta el 1er clic), reutilizando `obtener_mensajes_chat` cada **60 s** solo cuando el chat está cerrado y la pestaña visible.
+  * En la primera visita (`visto_en` vacío), cuenta los mensajes acumulados de las últimas 24h (excluyendo los propios `es_mio`); emite `chat:sin-leer` con el total y actualiza también la píldora de respaldo si **Contador en Vivo** está apagado.
+  * Al abrir o cerrar el chat, limpia inmediatamente el contador a `0` y guarda la última marca de servidor vista para que el globo rojo desaparezca y solo vuelva a aparecer con mensajes nuevos posteriores.
+- [x] **14.3** Renderizar la insignia roja con número blanco en la esquina superior izquierda de `#badge-en-vivo` (`locales/08-en-vivo/en-vivo.js` ≤ 190 líneas y `en-vivo.css` ≤ 160 líneas) y en la píldora de respaldo (`locales/09-chat-vivo/chat-vivo.css` ≤ 350 líneas):
+  * Cambiar `contain` de la píldora a `contain: layout style; overflow: visible;` para que el globo rojo flote limpio sobre la esquina (`top: -7px; left: -6px`) sin recortarse.
+  * Estilo círculo → cápsula (`min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #ef4444; color: #fff;`), mostrando `1–9` como círculo perfecto, `10–99` y `99+` como cápsula estirada, y oculto (`hidden`) cuando es `0`.
+- [x] **14.4** 🛡️ **CONTROL DE CALIDAD (Vigilante):** Ejecutar `node vigilante/auditor.js` confirmando **0 errores** (`Exit code: 0`) y techo duro **≤ 350 líneas** en todos los archivos del proyecto.

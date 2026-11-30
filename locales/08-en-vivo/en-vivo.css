@@ -4,6 +4,8 @@
   right: 16px;
   bottom: 70px;
   z-index: 42;
+  contain: layout style;
+  overflow: visible;
   appearance: none;
   font-family: inherit;
   padding: 7px 12px;
@@ -27,10 +29,33 @@
 }
 
 .ev-pill[hidden],
+.ev-badge-chat[hidden],
 .ev-sep[hidden],
 .ev-num[hidden],
 .ev-unidad[hidden] {
   display: none;
+}
+
+.ev-badge-chat {
+  position: absolute;
+  top: -8px;
+  left: -7px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  border: 1.5px solid #0b111b;
+  box-shadow: 0 3px 10px rgba(239, 68, 68, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.67rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 .ev-pill.ev-chat {

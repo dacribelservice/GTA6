@@ -9,7 +9,7 @@ const SUPABASE_KEY = 'sb_publishable_mi9MnkRKfMlhk7YUi3rgaQ_hp6Ni393';
 const INTERVALO_MS = 55_000, MIN_REPING_MS = 10_000;
 const CLAVE_SESION = 'gta6_cangel_sesion_vivo', PATRON_SESION = /^[a-zA-Z0-9_-]{8,64}$/;
 
-let elPill = null, elEtiqueta = null, elSep = null, elNum = null, elUnidad = null;
+let elPill = null, elBadge = null, elEtiqueta = null, elSep = null, elNum = null, elUnidad = null;
 let ctxRef = null, timerLatido = 0, ultimoPingMs = 0, sesionId = '';
 let iniciado = false, chatDisponible = false, chatAbierto = false, conteoActual = 0;
 
@@ -76,6 +76,7 @@ function montarInsignia() {
     elPill.disabled = true;
     elPill.hidden = true;
     elPill.innerHTML =
+      `<span class="ev-badge-chat" id="ev-badge-chat" aria-hidden="true" hidden></span>` +
       `<span class="ev-punto" aria-hidden="true"></span>` +
       `<span class="ev-etiqueta" id="ev-etiqueta">En vivo</span>` +
       `<span class="ev-sep" id="ev-sep" aria-hidden="true" hidden>·</span>` +
@@ -87,6 +88,7 @@ function montarInsignia() {
       if (chatDisponible) emitir('chat:alternar', { conteo: conteoActual });
     });
   }
+  elBadge = elPill.querySelector('#ev-badge-chat');
   elEtiqueta = elPill.querySelector('#ev-etiqueta');
   elSep = elPill.querySelector('#ev-sep');
   elNum = elPill.querySelector('#ev-num');
@@ -149,6 +151,12 @@ export function iniciarEnVivo(contexto = null) {
     if (!elPill || !chatDisponible) return;
     elPill.classList.toggle('ev-abierto', chatAbierto);
     elPill.setAttribute('aria-expanded', String(chatAbierto));
+  });
+  escuchar('chat:sin-leer', (det) => {
+    if (!elBadge) return;
+    const n = Math.max(0, Math.round(Number(det?.total) || 0));
+    elBadge.textContent = n > 99 ? '99+' : String(n);
+    elBadge.hidden = n < 1;
   });
   escuchar('en-vivo:solicitar-conteo', () => {
     if (conteoActual >= 1) emitir('en-vivo:conteo', { total: conteoActual });

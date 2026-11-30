@@ -5,7 +5,7 @@
  */
 
 import {
-  esc, leerApodoChat, guardarApodoChat, esSesionAdmin,
+  esc, leerApodoChat, guardarApodoChat, guardarVistoChat, esSesionAdmin,
   obtenerMensajesChat, enviarMensajeChat, adminGestionarChat,
   borrarFotoChatStorage, crearPollerChat
 } from './chat-api.js';
@@ -197,7 +197,7 @@ export function crearPanelChat({ contexto, obtenerConteo, obtenerPuntoActivo, on
   async function sincronizar(esInicial = false) {
     const dato = await obtenerMensajesChat({ desde: esInicial ? null : ultimoServidor });
     if (!dato?.ok) return;
-    if (dato.servidor_ahora) ultimoServidor = dato.servidor_ahora;
+    if (dato.servidor_ahora) { ultimoServidor = dato.servidor_ahora; guardarVistoChat(ultimoServidor); }
     const prevFij = fijadoActual?.id || null;
     fijadoActual = dato.fijado || null;
     pintarBannerFijado();
@@ -260,7 +260,7 @@ export function crearPanelChat({ contexto, obtenerConteo, obtenerPuntoActivo, on
       elInput.value = ''; ajustarAltoInput();
       for (const p of adjuntos) p.limpiar?.();
       incorporarMensajes([nuevo], true);
-      if (nuevo?.creado_en && (!ultimoServidor || nuevo.creado_en > ultimoServidor)) ultimoServidor = nuevo.creado_en;
+      if (nuevo?.creado_en && (!ultimoServidor || nuevo.creado_en > ultimoServidor)) { ultimoServidor = nuevo.creado_en; guardarVistoChat(ultimoServidor); }
     } catch (err) { mostrarToastChat(err.message || 'No se pudo enviar tu mensaje.', true); }
     finally { enviando = false; actualizarEstadoEnviar(); }
   }
@@ -305,6 +305,7 @@ export function crearPanelChat({ contexto, obtenerConteo, obtenerPuntoActivo, on
   function cerrar() {
     if (!abierto) return;
     abierto = false; elApodoBar.hidden = true; for (const fn of cerrarHooks) fn();
+    if (ultimoServidor) guardarVistoChat(ultimoServidor);
     raiz.classList.remove('ch-abierto'); poller.detener(); ajustarTecladoMovil(); onEstado?.(false);
   }
 

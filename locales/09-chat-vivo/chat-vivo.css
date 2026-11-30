@@ -1,37 +1,32 @@
 /* 💬 CHAT RADIO LEONIDA — ESTILO OSCURO WHATSAPP (chat-vivo.css <= 350 líneas) */
 :root {
-  --ch-fondo: #0b1018;
-  --ch-barra: #111824;
-  --ch-borde-suave: rgba(255, 255, 255, 0.08);
-  --ch-borde-panel: rgba(56, 189, 248, 0.24);
+  --ch-fondo: #0b1018; --ch-barra: #111824;
+  --ch-borde-suave: rgba(255, 255, 255, 0.08); --ch-borde-panel: rgba(56, 189, 248, 0.24);
   --ch-sombra: 0 18px 44px rgba(0, 0, 0, 0.58);
-  --ch-burbuja-otro: #17202e;
-  --ch-burbuja-otro-borde: rgba(255, 255, 255, 0.06);
-  --ch-burbuja-mia: #1d2b3f;
-  --ch-burbuja-mia-borde: rgba(56, 189, 248, 0.24);
-  --ch-burbuja-admin: #1f1b24;
-  --ch-burbuja-admin-borde: rgba(255, 193, 104, 0.45);
-  --ch-fijado: #141d2b;
-  --ch-fijado-acento: #ff2a85;
-  --ch-fecha-bg: #161f2d;
-  --ch-fecha-txt: #94a3b8;
-  --ch-texto: #f1f5f9;
-  --ch-apodo: #38bdf8;
-  --ch-hora: #8b9bb4;
-  --ch-input-bg: #0c121c;
-  --ch-input-borde: rgba(255, 255, 255, 0.12);
-  --ch-enviar: #ff2a85;
-  --ch-enviar-vacio: #233044;
+  --ch-burbuja-otro: #17202e; --ch-burbuja-otro-borde: rgba(255, 255, 255, 0.06);
+  --ch-burbuja-mia: #1d2b3f; --ch-burbuja-mia-borde: rgba(56, 189, 248, 0.24);
+  --ch-burbuja-admin: #1f1b24; --ch-burbuja-admin-borde: rgba(255, 193, 104, 0.45);
+  --ch-fijado: #141d2b; --ch-fijado-acento: #ff2a85;
+  --ch-fecha-bg: #161f2d; --ch-fecha-txt: #94a3b8;
+  --ch-texto: #f1f5f9; --ch-apodo: #38bdf8; --ch-hora: #8b9bb4;
+  --ch-input-bg: #0c121c; --ch-input-borde: rgba(255, 255, 255, 0.12);
+  --ch-enviar: #ff2a85; --ch-enviar-vacio: #233044;
   --ch-curva: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Píldora de respaldo si Contador en Vivo está apagado (enVivo: false) */
 .ch-pill-respaldo {
-  position: fixed; right: 16px; bottom: 70px; z-index: 42;
+  position: fixed; right: 16px; bottom: 70px; z-index: 42; contain: layout style; overflow: visible;
   appearance: none; font-family: inherit; padding: 7px 12px; gap: 7px; cursor: pointer;
   color: #86efac; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
   transition: border-color 0.16s ease, background 0.16s ease, transform 0.1s ease;
 }
+.ch-badge-sin-leer {
+  position: absolute; top: -8px; left: -7px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
+  background: #ef4444; color: #fff; border: 1.5px solid #0b111b; box-shadow: 0 3px 10px rgba(239, 68, 68, 0.55);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 0.67rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.ch-badge-sin-leer[hidden] { display: none; }
 .ch-pill-respaldo:hover { border-color: var(--acento-cyan); background: rgba(17, 26, 40, 0.96); }
 .ch-pill-respaldo:active { transform: scale(0.97); }
 .ch-pill-respaldo.ch-abierto { border-color: rgba(255, 42, 133, 0.72); }

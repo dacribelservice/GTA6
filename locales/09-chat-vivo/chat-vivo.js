@@ -1,11 +1,44 @@
 /**
- * 💬 CHAT RADIO LEONIDA — ORQUESTADOR (chat-vivo.js <= 120 líneas)
- * 0 KB de red/polling al abrir el mapa: emite chat:disponible para fusionarse con
- * Contador en Vivo, cachea conteo y marcador activo, y carga chat-panel.js vía import().
+ * 💬 CHAT RADIO LEONIDA — ORQUESTADOR (chat-vivo.js <= 150 líneas)
+ * 0 KB en el pintado inicial: emite chat:disponible para fusionarse con Contador en Vivo,
+ * vigila diferidamente mensajes sin leer (60 s mientras está cerrado) y carga chat-panel.js al 1er clic.
  */
 
-let ctxRef = null, panelApi = null, btnRespaldo = null;
-let conteoActivos = 0, puntoActivo = null, cargando = false, iniciado = false;
+const INTERVALO_SIN_LEER_MS = 60_000;
+let ctxRef = null, panelApi = null, btnRespaldo = null, badgeRespaldo = null, apiModulo = null;
+let conteoActivos = 0, sinLeer = 0, puntoActivo = null, ultimoServidor = null;
+let cargando = false, iniciado = false, chatAbierto = false, chequeando = false, timerVigilia = 0;
+
+const cargarApi = () => apiModulo || (apiModulo = import('./chat-api.js'));
+
+function pintarSinLeer(total) {
+  sinLeer = chatAbierto ? 0 : Math.max(0, Math.round(Number(total) || 0));
+  ctxRef?.emitir('chat:sin-leer', { total: sinLeer });
+  if (!badgeRespaldo) return;
+  badgeRespaldo.textContent = sinLeer > 99 ? '99+' : String(sinLeer);
+  badgeRespaldo.hidden = sinLeer < 1;
+}
+
+async function comprobarSinLeer() {
+  if (chatAbierto || chequeando || document.visibilityState === 'hidden') return;
+  chequeando = true;
+  try {
+    const api = await cargarApi();
+    const dato = await api.obtenerMensajesChat({ desde: api.leerVistoChat() });
+    if (dato?.servidor_ahora) ultimoServidor = dato.servidor_ahora;
+    if (!chatAbierto && dato?.ok) {
+      pintarSinLeer((dato.mensajes || []).filter((m) => !m.es_mio).length);
+    }
+  } catch {} finally { chequeando = false; }
+}
+
+const detenerVigilia = () => { if (timerVigilia) { clearInterval(timerVigilia); timerVigilia = 0; } };
+function iniciarVigilia() {
+  detenerVigilia();
+  if (!chatAbierto && document.visibilityState !== 'hidden') {
+    timerVigilia = window.setInterval(comprobarSinLeer, INTERVALO_SIN_LEER_MS);
+  }
+}
 
 function montarRespaldo(contexto) {
   if (btnRespaldo || document.getElementById('badge-en-vivo')) return;
@@ -15,7 +48,8 @@ function montarRespaldo(contexto) {
   btnRespaldo.className = 'barra-edificio ch-pill-respaldo';
   btnRespaldo.setAttribute('aria-label', 'Abrir Chat Radio Leonida en vivo');
   btnRespaldo.setAttribute('aria-expanded', 'false');
-  btnRespaldo.innerHTML = `<span class="ch-pill-dot" aria-hidden="true"></span><span>Chat en vivo</span>`;
+  btnRespaldo.innerHTML = `<span class="ch-badge-sin-leer" aria-hidden="true" hidden></span><span class="ch-pill-dot" aria-hidden="true"></span><span>Chat en vivo</span>`;
+  badgeRespaldo = btnRespaldo.querySelector('.ch-badge-sin-leer');
   btnRespaldo.addEventListener('click', () => contexto.emitir('chat:alternar', { conteo: conteoActivos }));
   (document.getElementById('edificio-mapa') || document.body).appendChild(btnRespaldo);
 }
@@ -24,6 +58,7 @@ async function alternarChat() {
   if (panelApi) return panelApi.alternar();
   if (cargando) return;
   cargando = true;
+  pintarSinLeer(0);
   try {
     const mod = await import('./chat-panel.js');
     panelApi = mod.crearPanelChat({
@@ -31,10 +66,14 @@ async function alternarChat() {
       obtenerConteo: () => conteoActivos,
       obtenerPuntoActivo: () => puntoActivo,
       onEstado: (abierto) => {
-        ctxRef?.emitir('chat:estado', { abierto });
+        chatAbierto = Boolean(abierto);
+        pintarSinLeer(0);
+        if (ultimoServidor) cargarApi().then((a) => a.guardarVistoChat(ultimoServidor)).catch(() => {});
+        if (chatAbierto) detenerVigilia(); else iniciarVigilia();
+        ctxRef?.emitir('chat:estado', { abierto: chatAbierto });
         if (btnRespaldo) {
-          btnRespaldo.classList.toggle('ch-abierto', abierto);
-          btnRespaldo.setAttribute('aria-expanded', String(abierto));
+          btnRespaldo.classList.toggle('ch-abierto', chatAbierto);
+          btnRespaldo.setAttribute('aria-expanded', String(chatAbierto));
         }
       }
     });
@@ -99,4 +138,12 @@ export function iniciarChatVivo(contexto) {
   } else {
     montarRespaldo(contexto);
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') return detenerVigilia();
+    if (!chatAbierto) { comprobarSinLeer(); iniciarVigilia(); }
+  });
+  const arrancar = () => { if (!chatAbierto && document.visibilityState !== 'hidden') { comprobarSinLeer(); iniciarVigilia(); } };
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(arrancar, { timeout: 1800 });
+  else window.setTimeout(arrancar, 1500);
 }
