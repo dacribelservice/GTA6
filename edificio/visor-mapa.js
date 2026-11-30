@@ -15,7 +15,7 @@ export const REGIONES_LEONIDA = [
 
 const estado = { tx: 0, ty: 0, escala: 1, arrastrando: false, inicioX: 0, inicioY: 0, movido: false };
 let elEscenario, elCanvas, ctxCanvas, elZoomTxt, elCoordTxt, timerTeselas;
-let rectCache = null, rafId = 0, animId = 0, escalaAplicada = -1, dprCanvas = 1, ultimoPedidoMs = 0, pellizco = null;
+let rectCache = null, rafId = 0, animId = 0, escalaAplicada = -1, dprCanvas = 1, ultimoPedidoMs = 0, pellizco = null, enVistaInicial = true, tamCentrado = '';
 const cacheTeselas = new Map(), punteros = new Map(), etiquetasRegiones = [], imgBase = new Image();
 
 const getRect = () => rectCache || (rectCache = elEscenario.getBoundingClientRect());
@@ -28,10 +28,11 @@ const aPorc = (e, r) => [
 
 function redimensionarCanvas() {
   if (!elCanvas || !elEscenario) return;
-  const rect = (rectCache = elEscenario.getBoundingClientRect());
+  const rect = elEscenario.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  rectCache = rect;
   dprCanvas = Math.min(window.devicePixelRatio || 1, 3);
-  const w = Math.max(1, Math.round(rect.width * dprCanvas));
-  const h = Math.max(1, Math.round(rect.height * dprCanvas));
+  const w = Math.max(1, Math.round(rect.width * dprCanvas)), h = Math.max(1, Math.round(rect.height * dprCanvas));
   if (elCanvas.width !== w || elCanvas.height !== h) { elCanvas.width = w; elCanvas.height = h; }
 }
 
@@ -78,6 +79,7 @@ function dibujarBloque(img, x, y, tamPx) {
 
 function dibujarTerreno() {
   if (!ctxCanvas || !elEscenario) return;
+  redimensionarCanvas();
   const rect = getRect();
   ctxCanvas.setTransform(dprCanvas, 0, 0, dprCanvas, 0, 0);
   ctxCanvas.clearRect(0, 0, rect.width, rect.height);
@@ -182,6 +184,7 @@ function animarHacia(txDest, tyDest, escalaDest, dur = 300) {
 
 export function enfocarCoordenada(xPorc, yPorc, nuevoZoom = 2.8, animar = true) {
   if (!elEscenario) return;
+  enVistaInicial = false;
   const es = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, nuevoZoom)), rect = getRect();
   const ntx = rect.width / 2 - ((xPorc / 100) * TAMANO_BASE) * es;
   const nty = rect.height / 2 - ((yPorc / 100) * TAMANO_BASE) * es;
@@ -192,6 +195,8 @@ export function enfocarCoordenada(xPorc, yPorc, nuevoZoom = 2.8, animar = true) 
 export function centrarMapaInicial(animar = true) {
   if (!elEscenario) return;
   const rect = (rectCache = elEscenario.getBoundingClientRect());
+  if (!rect.width || !rect.height) return;
+  tamCentrado = `${Math.round(rect.width)}x${Math.round(rect.height)}`;
   const ideal = Math.min(rect.width / TAMANO_BASE, rect.height / TAMANO_BASE) * 1.05;
   const es = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, ideal));
   const ntx = (rect.width - TAMANO_BASE * es) / 2, nty = (rect.height - TAMANO_BASE * es) / 2;
@@ -200,6 +205,7 @@ export function centrarMapaInicial(animar = true) {
 }
 
 function hacerZoomEnPunto(factor, clienteX, clienteY, animar = false) {
+  enVistaInicial = false;
   const rect = getRect(), cx = clienteX - rect.left, cy = clienteY - rect.top, previa = estado.escala;
   const siguiente = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, previa * factor));
   if (siguiente === previa) return;
@@ -253,7 +259,7 @@ function iniciarPellizco() {
 function registrarEventosInteraccion() {
   elEscenario.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    cancelarAnim();
+    enVistaInicial = false; cancelarAnim();
     punteros.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
     try { elEscenario.setPointerCapture(e.pointerId); } catch {}
     estado.arrastrando = true; elEscenario.classList.add('arrastrando');
@@ -312,12 +318,15 @@ function registrarEventosInteraccion() {
 function actualizarViewport() {
   if (!elEscenario) return;
   redimensionarCanvas();
+  if (enVistaInicial && rectCache && tamCentrado !== `${Math.round(rectCache.width)}x${Math.round(rectCache.height)}`) {
+    return centrarMapaInicial(false);
+  }
   aplicarTransformacion();
 }
 
 export function leerEnlaceCompartido() {
   const idPunto = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('punto');
-  if (idPunto) window.dispatchEvent(new CustomEvent('edificio:punto-solicitado', { detail: { id: idPunto } }));
+  if (idPunto) { enVistaInicial = false; window.dispatchEvent(new CustomEvent('edificio:punto-solicitado', { detail: { id: idPunto } })); }
 }
 
 export function iniciarVisorMapa() {
@@ -325,6 +334,9 @@ export function iniciarVisorMapa() {
   if (!elEscenario) return;
   montarTerrenoYControles(); registrarEventosInteraccion(); centrarMapaInicial(false);
   window.addEventListener('resize', actualizarViewport);
+  window.visualViewport?.addEventListener('resize', actualizarViewport);
+  window.addEventListener('pageshow', actualizarViewport);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(actualizarViewport).observe(elEscenario);
   window.addEventListener('hashchange', leerEnlaceCompartido);
   window.addEventListener('edificio:solicitar-vista', emitirVistaCambiada);
   setTimeout(leerEnlaceCompartido, 120);
