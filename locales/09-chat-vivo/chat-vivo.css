@@ -232,7 +232,7 @@
 .ch-chip-ir { color: var(--ch-hora); display: inline-flex; flex-shrink: 0; }
 
 .ch-barra-inf {
-  position: relative; display: flex; align-items: center; gap: 7px; padding: 9px 10px;
+  position: relative; display: flex; align-items: flex-end; gap: 7px; padding: 9px 10px;
   background: var(--ch-barra); border-top: 1px solid var(--ch-borde-suave); flex-shrink: 0;
 }
 .ch-slot-izq { display: flex; align-items: center; gap: 4px; }
@@ -269,12 +269,17 @@
 .ch-emoji-item:active { transform: scale(0.94); }
 
 .ch-input {
-  flex: 1; min-width: 0; padding: 9px 13px; border-radius: 999px; font-size: 0.82rem; font-family: inherit;
+  flex: 1; min-width: 0; padding: 8px 13px; border-radius: 18px; font-size: 0.84rem; font-family: inherit;
+  line-height: 1.35; max-height: 112px; resize: none; overflow-y: auto;
   background: var(--ch-input-bg); color: var(--ch-texto); border: 1px solid var(--ch-input-borde);
   outline: none; user-select: text; -webkit-user-select: text;
 }
 .ch-input::placeholder { color: rgba(139, 155, 180, 0.72); }
 .ch-input:focus { border-color: var(--ch-apodo); }
+.ch-input::-webkit-scrollbar { width: 4px; }
+.ch-input::-webkit-scrollbar-track { background: transparent; margin: 8px 0; }
+.ch-input::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 999px; }
+.ch-input::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.5); }
 
 .ch-enviar {
   appearance: none; width: 36px; height: 36px; border-radius: 50%; border: 0; flex-shrink: 0;
@@ -316,7 +321,8 @@
   .ch-backdrop { display: block; }
   #local-chat-vivo.ch-abierto .ch-backdrop { opacity: 1; pointer-events: auto; }
   .ch-panel {
-    right: 0; left: 0; bottom: 0; width: 100%; height: min(84dvh, 660px);
+    right: 0; left: 0; bottom: var(--ch-teclado, 0px); width: 100%;
+    height: min(84dvh, 660px); max-height: var(--ch-vh, 84dvh);
     border-radius: 18px 18px 0 0; border-left: 0; border-right: 0; border-bottom: 0;
     transform: translate3d(0, 100%, 0); opacity: 1;
     transition: transform 200ms var(--ch-curva);
@@ -328,6 +334,11 @@
     display: block; width: 40px; height: 4px; margin: 7px auto 0;
     border-radius: 999px; background: rgba(255, 255, 255, 0.22); flex-shrink: 0;
   }
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 1024px) {
+  .ch-input, .ch-apodo-input { font-size: 16px; }
+  .ch-solo-pc, .ch-emojis-pop { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

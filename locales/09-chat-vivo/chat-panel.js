@@ -83,7 +83,7 @@ export function crearPanelChat({ contexto, obtenerConteo, obtenerPuntoActivo, on
       `<div class="ch-preview" data-slot="previsualizacion"></div>` +
       `<form class="ch-barra-inf" data-ch-form>` +
         `<div class="ch-slot-izq" data-slot="barra-izq"></div>` +
-        `<input class="ch-input" type="text" maxlength="240" autocomplete="off" placeholder="Escribe en Radio Leonida…" data-ch-input>` +
+        `<textarea class="ch-input" rows="1" maxlength="240" autocomplete="off" placeholder="Escribe en Radio Leonida…" data-ch-input></textarea>` +
         `<button type="submit" class="ch-enviar" disabled aria-label="Enviar mensaje" data-ch-enviar>${SVG.enviar}</button>` +
       `</form>` +
     `</section>`;
@@ -105,9 +105,8 @@ export function crearPanelChat({ contexto, obtenerConteo, obtenerPuntoActivo, on
   }
   actualizarConteo(obtenerConteo?.());
 
-  function actualizarEstadoEnviar() {
-    elEnviar.disabled = enviando || (!elInput.value.trim() && !adjuntos.some((p) => Boolean(p.tieneAdjunto?.())));
-  }
+  const actualizarEstadoEnviar = () => { elEnviar.disabled = enviando || (!elInput.value.trim() && !adjuntos.some((p) => Boolean(p.tieneAdjunto?.()))); };
+  const ajustarAltoInput = () => { elInput.style.height = 'auto'; elInput.style.height = `${Math.min(elInput.scrollHeight, 112)}px`; };
 
   const estaCercaFondo = () => (elLista.scrollHeight - elLista.scrollTop - elLista.clientHeight) < 110;
   const bajarAlFondo = (suave = false) => requestAnimationFrame(() => elLista.scrollTo({ top: elLista.scrollHeight, behavior: suave ? 'smooth' : 'auto' }));
@@ -258,7 +257,7 @@ export function crearPanelChat({ contexto, obtenerConteo, obtenerPuntoActivo, on
       for (const p of adjuntos) Object.assign(extras, (await p.prepararEnvio?.()) || {});
       if (!texto && !extras.urlImagen && !extras.puntoId) return;
       const nuevo = await enviarMensajeChat({ mensaje: texto, autorAlias: apodoActual, ...extras });
-      elInput.value = '';
+      elInput.value = ''; ajustarAltoInput();
       for (const p of adjuntos) p.limpiar?.();
       incorporarMensajes([nuevo], true);
       if (nuevo?.creado_en && (!ultimoServidor || nuevo.creado_en > ultimoServidor)) ultimoServidor = nuevo.creado_en;
@@ -285,12 +284,20 @@ export function crearPanelChat({ contexto, obtenerConteo, obtenerPuntoActivo, on
       }
       picker.alternar();
     });
-    btnEm.setAttribute('aria-expanded', 'false');
+    btnEm.classList.add('ch-solo-pc'); btnEm.setAttribute('aria-expanded', 'false');
+  }
+
+  function ajustarTecladoMovil() {
+    const vv = window.visualViewport, s = panel.style;
+    if (!abierto || !vv || window.innerWidth > 640) { s.removeProperty('--ch-teclado'); s.removeProperty('--ch-vh'); return; }
+    const tec = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    s.setProperty('--ch-teclado', tec > 60 ? `${tec}px` : '0px'); s.setProperty('--ch-vh', tec > 60 ? `${Math.max(220, Math.round(vv.height - 12))}px` : '84dvh');
+    if (tec > 60) bajarAlFondo(false);
   }
 
   function abrir() {
     if (abierto) return;
-    abierto = true; raiz.classList.add('ch-abierto'); onEstado?.(true);
+    abierto = true; raiz.classList.add('ch-abierto'); onEstado?.(true); ajustarTecladoMovil();
     sincronizar(!cargadoInicial)
       .catch(() => mostrarToastChat('No se pudo conectar con Radio Leonida.', true))
       .finally(() => { if (abierto) poller.iniciar(); });
@@ -298,7 +305,7 @@ export function crearPanelChat({ contexto, obtenerConteo, obtenerPuntoActivo, on
   function cerrar() {
     if (!abierto) return;
     abierto = false; elApodoBar.hidden = true; for (const fn of cerrarHooks) fn();
-    raiz.classList.remove('ch-abierto'); poller.detener(); onEstado?.(false);
+    raiz.classList.remove('ch-abierto'); poller.detener(); ajustarTecladoMovil(); onEstado?.(false);
   }
 
   panel.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -314,13 +321,13 @@ export function crearPanelChat({ contexto, obtenerConteo, obtenerPuntoActivo, on
     if (adm) manejarAccionAdmin(adm);
   });
   elApodoBar.addEventListener('submit', (e) => {
-    e.preventDefault();
-    apodoActual = guardarApodoChat(elApodoInput.value);
-    pintarApodo(); elApodoBar.hidden = true;
-    mostrarToastChat(`Apodo actualizado a @${apodoActual}`);
+    e.preventDefault(); apodoActual = guardarApodoChat(elApodoInput.value);
+    pintarApodo(); elApodoBar.hidden = true; mostrarToastChat(`Apodo actualizado a @${apodoActual}`);
   });
-  elInput.addEventListener('input', actualizarEstadoEnviar);
+  elInput.addEventListener('input', () => { actualizarEstadoEnviar(); ajustarAltoInput(); });
+  elInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !window.matchMedia?.('(hover: none), (pointer: coarse)').matches) { e.preventDefault(); enviar(e); } });
   elForm.addEventListener('submit', enviar);
+  window.visualViewport?.addEventListener('resize', ajustarTecladoMovil); window.visualViewport?.addEventListener('scroll', ajustarTecladoMovil);
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && abierto) cerrar(); });
   contexto?.escuchar('admin:estado-cambiado', () => { pintarBannerFijado(); if (cargadoInicial) repintarTodo(false); });
 

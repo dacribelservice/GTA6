@@ -206,7 +206,25 @@ Este documento registra las tareas técnicas puntuales de optimización y experi
   * Si `actualizarViewport()` detecta un cambio de tamaño real mientras `enVistaInicial === true`, recalcular `centrarMapaInicial(false)` para centrar mapa e **Iconos del Mapa** en la pantalla completa; si el usuario ya interactuó, conservar intactos su zoom y posición actual.
 - [x] **12.5** Actualizar la regla de caché en `vercel.json` para `/(edificio|locales|datos)/(.*)` cambiando `public, max-age=3600, stale-while-revalidate=86400` por `public, max-age=0, must-revalidate` (validación instantánea vía `ETag`/`304 Not Modified` para que Safari iOS tome al instante cualquier actualización de JS/CSS sin esperar 1 hora, conservando intacta la caché larga de `/recursos/mapa/` y `/recursos/iconos/`).
 - [x] **12.6** 🛡️ **CONTROL DE CALIDAD (Vigilante):** Ejecutar `node vigilante/auditor.js` confirmando **0 errores** (`Exit code: 0`) y techo duro **≤ 350 líneas** en `edificio/visor-mapa.js` y todos los archivos del proyecto.
-- [ ] **12.7** 🛡️ **CONTROL DE CALIDAD (Prueba Real iPhone Safari + PC):** *(Local `http://localhost:5000` PC `1440×900` + móvil `390×420 → 390×844` + rotación + **Chat Radio Leonida** validado al 100% con 0 errores; pendiente validación final en iPhone Safari real y cabecera `Cache-Control` tras autorizar despliegue en GitHub/Vercel).*
+- [x] **12.7** 🛡️ **CONTROL DE CALIDAD (Prueba Real iPhone Safari + PC):** Validado en `http://localhost:5000` (PC `1440×900` + móvil `390×420 → 390×844` + rotación + **Chat Radio Leonida**) y en iPhone Safari real tras despliegue:
   * Abrir y recargar `cangel.games` desde la barra URL con el teclado iOS abierto: mapa centrado y en proporción 1:1 exacta sin estirarse ni desfasarse al arrastrar junto a los **Iconos del Mapa**.
   * Abrir el teclado en **Menú de Filtros** y en **Chat Radio Leonida** tras mover/acercar el mapa: el zoom y la posición no se reinician ni se estira el `<canvas>`.
   * Rotar el teléfono y volver desde segundo plano (*bfcache*) confirmando proporción 1:1 y 60 FPS sin estelas ni errores en consola, y comprobar tras desplegar que los encabezados de `/(edificio|locales|datos)/(.*)` responden con `max-age=0, must-revalidate`.
+
+---
+
+## Fase 13: Escritura Multi-Línea Estilo WhatsApp y Blindaje Cero Auto-Zoom en Todos los Dispositivos (`locales/09-chat-vivo/` y `edificio/edificio.css`)
+*Objetivo: Permitir que la caja de escritura de **Chat Radio Leonida** salte de línea y crezca automáticamente hasta 4–5 líneas sin esconder texto, eliminar definitivamente el zoom automático al escribir en cualquier dispositivo táctil (iPhone, iPad, tablets y Android) manteniendo **100/100 PageSpeed**, y ajustar el panel del chat encima del teclado móvil sin superar el techo duro de 350 líneas.*
+
+- [x] **13.1** Cambiar el campo de mensaje en `locales/09-chat-vivo/chat-panel.js` (≤ 350 líneas) de `<input type="text">` a `<textarea rows="1" maxlength="240" data-ch-input>`:
+  * Añadir auto-crecimiento en 3 líneas (`ajustarAltoInput()`: resetea a `'auto'` y ajusta a `Math.min(scrollHeight, 112)px`) ejecutado al evento `input` (incluyendo inserción desde emojis en `chat-emojis.js`) y reseteado a 1 línea al enviar.
+  * Manejar la tecla `Enter`: en PC (`pointer: fine` / no táctil) `Enter` sin `Shift` envía el mensaje y `Shift + Enter` inserta salto de línea; en celular/tablet `Enter` salta de línea y se envía con el botón rosa de flecha (igual que WhatsApp).
+- [x] **13.2** Adaptar la barra inferior multi-línea en `locales/09-chat-vivo/chat-vivo.css` (≤ 350 líneas):
+  * Cambiar `.ch-barra-inf` a `align-items: flex-end;` para mantener emojis, cámara, pin y botón enviar alineados abajo cuando el texto crece.
+  * Actualizar `.ch-input` con `border-radius: 18px; resize: none; overflow-y: auto; line-height: 1.35; max-height: 112px;` (cápsula limpia en 1 línea y crecimiento suave hasta 4–5 líneas visibles).
+- [x] **13.3** Eliminar el zoom automático al enfocar cualquier campo de texto en todos los dispositivos táctiles (iPhone, iPad, tablets y Android, vertical y horizontal) sin usar `user-scalable=no` (protegiendo el **100/100 PageSpeed**):
+  * En `locales/09-chat-vivo/chat-vivo.css`, fijar `font-size: 16px` en `.ch-input` y `.ch-apodo-input` para dispositivos táctiles.
+  * En `edificio/edificio.css` (≤ 160 líneas), añadir un blindaje global `@media (hover: none), (pointer: coarse), (max-width: 1024px)` que fuerce `font-size: 16px !important;` en todos los `input` de texto/búsqueda/correo/clave, `textarea` y `select` (cubriendo **Chat Radio Leonida**, **Menú de Filtros**, **Tarjeta de Información**, **Puntos de la Comunidad** y futuros módulos).
+- [x] **13.4** Acomodar el panel móvil de **Chat Radio Leonida** encima del teclado virtual en `locales/09-chat-vivo/chat-panel.js` y `locales/09-chat-vivo/chat-vivo.css`:
+  * Sincronizar con `window.visualViewport` (`resize` / `scroll`) mientras el chat esté abierto en móvil, actualizando la altura/desplazamiento del panel (`--ch-vh` / `bottom`) y manteniendo visible el último mensaje al abrir el teclado, restaurando al cerrarlo.
+- [x] **13.5** 🛡️ **CONTROL DE CALIDAD (Vigilante):** Ejecutar `node vigilante/auditor.js` confirmando **0 errores** (`Exit code: 0`) y techo duro **≤ 350 líneas** en `chat-panel.js`, `chat-vivo.css` y `edificio.css`.
